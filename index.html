@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard Chi Tiêu Học Sinh</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    .box {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 8px;
+      margin: 6px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    table, th, td {
+      border: 1px solid #ccc;
+    }
+    th, td {
+      padding: 6px;
+      text-align: center;
+    }
+    canvas {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>📊 Dashboard Chi Tiêu Học Sinh</h1>
+
+<div class="box">
+  <input id="amount" type="number" placeholder="Số tiền (VNĐ)">
+  
+  <select id="category">
+    <option value="Ăn uống">Ăn uống</option>
+    <option value="Học tập">Học tập</option>
+    <option value="Giải trí">Giải trí</option>
+  </select>
+
+  <button onclick="addExpense()">Thêm khoản chi</button>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Danh mục</th>
+        <th>Số tiền</th>
+      </tr>
+    </thead>
+    <tbody id="list"></tbody>
+  </table>
+
+  <canvas id="chart" width="500" height="300"></canvas>
+</div>
+
+<script>
+  let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+
+  function addExpense() {
+    const amount = Number(document.getElementById("amount").value);
+    const category = document.getElementById("category").value;
+    if (!amount) return;
+
+    expenses.push({ category, amount });
+    localStorage.setItem("expenses", JSON.stringify(expenses));
+    document.getElementById("amount").value = "";
+    render();
+  }
+
+  function render() {
+    const tbody = document.getElementById("list");
+    tbody.innerHTML = "";
+    expenses.forEach(e => {
+      tbody.innerHTML += `<tr><td>${e.category}</td><td>${e.amount}</td></tr>`;
+    });
+    drawChart();
+  }
+
+  function drawChart() {
+    const canvas = document.getElementById("chart");
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const total = { "Ăn uống": 0, "Học tập": 0, "Giải trí": 0 };
+    expenses.forEach(e => total[e.category] += e.amount);
+
+    const values = Object.values(total);
+    const labels = Object.keys(total);
+    const max = Math.max(...values, 1);
+
+    labels.forEach((label, i) => {
+      const barHeight = values[i] / max * 200;
+      ctx.fillStyle = "#4CAF50";
+      ctx.fillRect(80 + i * 120, 250 - barHeight, 60, barHeight);
+      ctx.fillStyle = "#000";
+      ctx.fillText(label, 80 + i * 120, 270);
+      ctx.fillText(values[i], 80 + i * 120, 240 - barHeight);
+    });
+  }
+
+  render();
+</script>
+
+</body>
+</html>
